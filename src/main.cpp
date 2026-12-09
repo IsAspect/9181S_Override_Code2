@@ -23,8 +23,8 @@ motor rightBack = motor(PORT14, ratio6_1, false);
 
 motor claw = motor(PORT5, false);
 
-motor lift1 = motor(PORT6, false);
-motor lift2 = motor(PORT7, false);
+motor lift1 = motor(PORT6, ratio36_1,  false);
+motor lift2 = motor(PORT7, ratio36_1, false);
 
 motor_group lift = motor_group(lift1, lift2);
 
