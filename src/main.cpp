@@ -16,12 +16,22 @@ competition Competition;
 
 // define your global instances of motors and other devices here
 
-motor leftFront = motor(PORT1, forward);
-motor leftBack = motor(PORT2, reverse);
-motor rightFront = motor(PORT3, forward);
-motor rightBack = motor(PORT4, reverse);
+motor leftFront = motor(PORT3, ratio6_1, true);
+motor leftBack = motor(PORT19, ratio6_1, true);
+motor rightFront = motor(PORT17, ratio6_1, false);
+motor rightBack = motor(PORT14, ratio6_1, false);
 
-controller Controller() = 
+motor claw = motor(PORT5, false);
+
+motor lift1 = motor(PORT1, false);
+motor lift2 = motor(PORT2, false);
+
+motor_group lift = motor_group(lift1, lift2);
+
+motor_group left = motor_group(leftFront, leftBack);
+motor_group right = motor_group(rightFront, rightBack);
+
+controller Controller1 = controller();
 
 /*---------------------------------------------------------------------------*/
 /*                          Pre-Autonomous Functions                         */
@@ -64,11 +74,45 @@ void autonomous(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
+void claw_control(void) {
+  if (Controller1.ButtonL1.pressing()) {
+    claw.spin(reverse);
+  }
+  else if (Controller1.ButtonL1.pressing() == false) {
+    claw.stop(hold);
+  }
+}
+
+void lift_control(void) {
+  if (Controller1.ButtonR1.pressing()) {
+    lift.spin(forward);
+  }
+  else if (Controller1.ButtonR2.pressing()) {
+    lift.spin(reverse);
+  }
+}
+
+int forwardaxis;
+int horizontalaxis;
 
 void usercontrol(void) {
   // User control code here, inside the loop
   while (1) {
-    
+    forwardaxis = Controller1.Axis3.position();
+    horizontalaxis = Controller1.Axis1.position();
+
+    leftFront.setVelocity(forwardaxis + horizontalaxis, pct);
+    leftBack.setVelocity(forwardaxis + horizontalaxis, pct);
+    rightFront.setVelocity(forwardaxis - horizontalaxis, pct);
+    rightBack.setVelocity(forwardaxis - horizontalaxis, pct);
+
+    leftFront.spin(forward);
+    leftBack.spin(forward);
+    rightFront.spin(forward);
+    rightBack.spin(forward);
+
+    claw_control();
+    lift_control();
 
 
     wait(20, msec); // Sleep the task for a short amount of time to
