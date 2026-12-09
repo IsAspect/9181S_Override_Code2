@@ -16,17 +16,11 @@ competition Competition;
 
 // define your global instances of motors and other devices here
 
-motor leftFront = motor(PORT3, ratio6_1, true);
+motor leftFront = motor(PORT17, ratio6_1, true);
 motor leftBack = motor(PORT19, ratio6_1, true);
-motor rightFront = motor(PORT17, ratio6_1, false);
+motor rightFront = motor(PORT3, ratio6_1, false);
 motor rightBack = motor(PORT14, ratio6_1, false);
-
 motor claw = motor(PORT5, false);
-
-motor lift1 = motor(PORT1, false);
-motor lift2 = motor(PORT2, false);
-
-motor_group lift = motor_group(lift1, lift2);
 
 motor_group left = motor_group(leftFront, leftBack);
 motor_group right = motor_group(rightFront, rightBack);
@@ -74,24 +68,6 @@ void autonomous(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
-void claw_control(void) {
-  if (Controller1.ButtonL1.pressing()) {
-    claw.spin(reverse);
-  }
-  else if (Controller1.ButtonL1.pressing() == false) {
-    claw.stop(hold);
-  }
-}
-
-void lift_control(void) {
-  if (Controller1.ButtonR1.pressing()) {
-    lift.spin(forward);
-  }
-  else if (Controller1.ButtonR2.pressing()) {
-    lift.spin(reverse);
-  }
-}
-
 int forwardaxis;
 int horizontalaxis;
 
@@ -111,8 +87,14 @@ void usercontrol(void) {
     rightFront.spin(forward);
     rightBack.spin(forward);
 
-    claw_control();
-    lift_control();
+    if (Controller1.ButtonL2.pressing()) {
+      claw.spin(forward);
+    }
+
+    else if (Controller1.ButtonL1.pressing()) {
+      claw.spin(reverse);
+    }
+
 
 
     wait(20, msec); // Sleep the task for a short amount of time to
