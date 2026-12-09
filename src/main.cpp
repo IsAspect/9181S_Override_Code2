@@ -20,7 +20,13 @@ motor leftFront = motor(PORT17, ratio6_1, true);
 motor leftBack = motor(PORT19, ratio6_1, true);
 motor rightFront = motor(PORT3, ratio6_1, false);
 motor rightBack = motor(PORT14, ratio6_1, false);
+
 motor claw = motor(PORT5, false);
+
+motor lift1 = motor(PORT6, false);
+motor lift2 = motor(PORT7, false);
+
+motor_group lift = motor_group(lift1, lift2);
 
 motor_group left = motor_group(leftFront, leftBack);
 motor_group right = motor_group(rightFront, rightBack);
@@ -68,6 +74,24 @@ void autonomous(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
+void claw_control(void) {
+  if (Controller1.ButtonL1.pressing()) {
+    claw.spin(reverse);
+  }
+  else {
+    claw.stop(hold);
+  }
+}
+
+void lift_control() {
+  if (Controller1.ButtonR1.pressing()) {
+    lift.spin(forward);
+  }
+  else if (Controller1.ButtonR2.pressing()) {
+    lift.spin(reverse);
+  }
+}
+
 int forwardaxis;
 int horizontalaxis;
 
@@ -87,14 +111,8 @@ void usercontrol(void) {
     rightFront.spin(forward);
     rightBack.spin(forward);
 
-    if (Controller1.ButtonL2.pressing()) {
-      claw.spin(forward);
-    }
-
-    else if (Controller1.ButtonL1.pressing()) {
-      claw.spin(reverse);
-    }
-
+    claw_control();
+    lift_control();
 
 
     wait(20, msec); // Sleep the task for a short amount of time to
