@@ -75,18 +75,20 @@ void autonomous(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
+int forwardaxis;
+int horizontalaxis;
+double slowleft;
+
 // Claw function
 void claw_control(void) {
   if (Controller1.ButtonL1.pressing()) {
     claw.spin(reverse);
   }
-  else if (Controller1.ButtonL1.pressing() == false) {
-    claw.spin(forward);
-  }
-  if (Controller1.ButtonL1.pressing() == false) {
-    claw.stop(hold);
+  else {
+    claw.spin(forward, 35, pct);
   }
   }
+
 
 
 // lift function
@@ -102,20 +104,27 @@ void lift_control() {
   }
 }
 
-int forwardaxis;
-int horizontalaxis;
+void deadzone() {
+  if (abs(horizontalaxis) <= 10 and abs(forwardaxis) <= 10) {
+    leftFront.stop(brake);
+    rightFront.stop(brake);
+    leftBack.stop(brake);
+    rightBack.stop(brake);
+  }
+
+}
+
 
 void usercontrol(void) {
   // User control code here, inside the loop
   while (1) {
-    rightFront.setVelocity(65, pct);
-    rightBack.setVelocity(65, pct);
+    slowleft = 0.9;
 
     forwardaxis = Controller1.Axis3.position();
     horizontalaxis = Controller1.Axis1.position();
 
-    leftFront.setVelocity(forwardaxis + horizontalaxis, pct);
-    leftBack.setVelocity(forwardaxis + horizontalaxis, pct);
+    leftFront.setVelocity((forwardaxis + horizontalaxis) * slowleft, pct);
+    leftBack.setVelocity((forwardaxis + horizontalaxis) * slowleft, pct);
     rightFront.setVelocity(forwardaxis - horizontalaxis, pct);
     rightBack.setVelocity(forwardaxis - horizontalaxis, pct);
 
@@ -127,6 +136,7 @@ void usercontrol(void) {
 
     claw_control();
     lift_control();
+    deadzone();
 
     
 
