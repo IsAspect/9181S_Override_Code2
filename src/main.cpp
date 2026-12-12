@@ -18,13 +18,14 @@ competition Competition;
 
 motor leftFront = motor(PORT17, ratio6_1, true);
 motor leftBack = motor(PORT19, ratio6_1, true);
-motor rightFront = motor(PORT3, ratio6_1, false);
-motor rightBack = motor(PORT14, ratio6_1, false);
+motor rightFront = motor(PORT14, ratio6_1, false);
+motor rightBack = motor(PORT3, ratio6_1, false);
 
-motor claw = motor(PORT5, false);
+motor claw = motor(PORT11, false);
 
-motor lift1 = motor(PORT6, ratio36_1,  false);
-motor lift2 = motor(PORT7, ratio36_1, false);
+motor lift1 = motor(PORT5, ratio36_1,  false);
+motor lift2 = motor(PORT6, ratio36_1, false);
+
 
 motor_group lift = motor_group(lift1, lift2);
 
@@ -74,21 +75,30 @@ void autonomous(void) {
 /*                                                                           */
 /*  You must modify the code to add your own robot specific commands here.   */
 /*---------------------------------------------------------------------------*/
+// Claw function
 void claw_control(void) {
   if (Controller1.ButtonL1.pressing()) {
     claw.spin(reverse);
   }
-  else {
+  else if (Controller1.ButtonL1.pressing() == false) {
+    claw.spin(forward);
+  }
+  if (Controller1.ButtonL1.pressing() == false) {
     claw.stop(hold);
   }
-}
+  }
 
+
+// lift function
 void lift_control() {
   if (Controller1.ButtonR1.pressing()) {
     lift.spin(forward);
   }
   else if (Controller1.ButtonR2.pressing()) {
     lift.spin(reverse);
+  }
+  else {
+    lift.stop(hold);
   }
 }
 
@@ -98,6 +108,9 @@ int horizontalaxis;
 void usercontrol(void) {
   // User control code here, inside the loop
   while (1) {
+    rightFront.setVelocity(65, pct);
+    rightBack.setVelocity(65, pct);
+
     forwardaxis = Controller1.Axis3.position();
     horizontalaxis = Controller1.Axis1.position();
 
@@ -106,6 +119,7 @@ void usercontrol(void) {
     rightFront.setVelocity(forwardaxis - horizontalaxis, pct);
     rightBack.setVelocity(forwardaxis - horizontalaxis, pct);
 
+    
     leftFront.spin(forward);
     leftBack.spin(forward);
     rightFront.spin(forward);
@@ -113,6 +127,8 @@ void usercontrol(void) {
 
     claw_control();
     lift_control();
+
+    
 
 
     wait(20, msec); // Sleep the task for a short amount of time to
