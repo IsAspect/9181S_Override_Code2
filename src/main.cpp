@@ -16,7 +16,7 @@ competition Competition;
 
 // define your global instances of motors and other devices here
 
-motor leftFront = motor(PORT17, ratio6_1, true);
+motor leftFront = motor(PORT18, ratio6_1, true);
 motor leftBack = motor(PORT19, ratio6_1, true);
 motor rightFront = motor(PORT14, ratio6_1, false);
 motor rightBack = motor(PORT3, ratio6_1, false);
@@ -61,6 +61,7 @@ void pre_auton(void) {
 /*---------------------------------------------------------------------------*/
 
 void autonomous(void) {
+  
   // ..........................................................................
   // Insert autonomous user code here.
   // ..........................................................................
@@ -77,7 +78,6 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 int forwardaxis;
 int horizontalaxis;
-double slowleft;
 
 // Claw function
 void claw_control(void) {
@@ -111,20 +111,18 @@ void deadzone() {
     leftBack.stop(brake);
     rightBack.stop(brake);
   }
-
 }
 
 
 void usercontrol(void) {
   // User control code here, inside the loop
   while (1) {
-    slowleft = 0.9;
 
     forwardaxis = Controller1.Axis3.position();
     horizontalaxis = Controller1.Axis1.position();
 
-    leftFront.setVelocity((forwardaxis + horizontalaxis) * slowleft, pct);
-    leftBack.setVelocity((forwardaxis + horizontalaxis) * slowleft, pct);
+    leftFront.setVelocity(forwardaxis + horizontalaxis, pct);
+    leftBack.setVelocity(forwardaxis + horizontalaxis, pct);
     rightFront.setVelocity(forwardaxis - horizontalaxis, pct);
     rightBack.setVelocity(forwardaxis - horizontalaxis, pct);
 
